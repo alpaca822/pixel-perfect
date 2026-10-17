@@ -10,7 +10,7 @@ import {feasible,localDay,neutralScores} from '@/lib/neuroplan/scheduler';
 import {toast} from 'sonner';
 export const formatTime=(date:string)=>new Date(date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 export const shortDate=(date:string)=>new Date(date).toLocaleDateString([],{month:'short',day:'numeric'});
-export const dueLabel=(deadline:string)=>{const days=Math.ceil((new Date(deadline).getTime()-Date.now())/86400000);return days<0?'Overdue':localDay(deadline)===localDay(new Date())?'Today':days===1?'Tomorrow':`In ${days} days`;};
+export const dueLabel=(deadline:string)=>{const due=new Date(deadline),now=new Date();if(due<now)return 'Overdue';const days=Math.round((Date.UTC(due.getFullYear(),due.getMonth(),due.getDate())-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);return days===0?'Today':days===1?'Tomorrow':`In ${days} days`;};
 export function PageHeading({title,subtitle,children}:{title:string;subtitle:string;children?:ReactNode}){return <div className="page-heading"><div><div className="eyebrow"><CalendarDays size={12}/>{new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div><h1>{title}</h1><p className="subtitle">{subtitle}</p></div>{children&&<div className="heading-actions">{children}</div>}</div>;}
 export function Empty({icon:Icon=CalendarDays,title,description,children}:{icon?:typeof CalendarDays;title:string;description:string;children?:ReactNode}){return <div className="empty-state"><Icon size={29}/><h3>{title}</h3><p>{description}</p>{children}</div>;}
 export function TaskEditor({open,onClose,task}:{open:boolean;onClose:()=>void;task?:Task|undefined}){
